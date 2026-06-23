@@ -1,52 +1,84 @@
 <!doctype html>
-<html lang="en">
+<html lang="es">
   <head>
-    <title>Detector de Flores</title>
-    <!-- don't mind these: -->
+    <title>AURA — Detector de Flores</title>
     <meta charset="utf-8" />
     <meta http-equiv="X-UA-Compatible" content="IE=edge" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <!-- these load the stylesheets: -->
+
+    <!-- Fuentes -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300&family=Barlow:wght@300;400;500&display=swap"
       rel="stylesheet"
-      href="https://fonts.googleapis.com/css?family=Barlow:500"
     />
+
+    <!-- Estilos -->
     <link rel="stylesheet" href="./css/reset.css" />
     <link rel="stylesheet" href="./css/style.css" />
-    <!-- these load the teachable machine libraries: -->
-    <!-- more documentation at https://github.com/googlecreativelab/teachablemachine-libraries -->
+
+    <!-- TensorFlow + Teachable Machine -->
     <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@1.3.1/dist/tf.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/@teachablemachine/image@0.8/dist/teachablemachine-image.min.js"></script>
-    <!-- these load our code: -->
+
+    <!-- Módulos del proyecto -->
     <script type="module" src="./js/model-runner.js"></script>
     <script type="module" src="./js/bar-graph.js"></script>
   </head>
 
   <body>
-    <section id="model">
-      <img src="./img/logo.png" height="10%" />
+    <!-- ENCABEZADO -->
+    <header>
+      <h2>Detector flores</h2>
+      <img
+        class="logo-aura-centro"
+        src="./img/logo.png"
+        alt="AURA Detector de Flores"
+      />
+      <img
+        class="logo-eadlab"
+        src="./img/eadlab-uvm-logos-2X.png"
+        alt="eadlab UVM"
+      />
+    </header>
 
-      <h1>Detector de Flores</h1>
+    <!-- CONTENIDO PRINCIPAL -->
+    <section id="model">
       <h2>Acerca tu flor a la cámara</h2>
-      <div id="webcam-wrapper">
-        <div class="loader"></div>
+
+      <!-- FILA: cámara izquierda | barras derecha -->
+      <div id="detector-row">
+        <!-- COLUMNA IZQUIERDA: cámara + badge -->
+        <div id="camara-col">
+          <div id="webcam-wrapper">
+            <div class="loader"></div>
+          </div>
+          <!-- NOMBRE DE LA FLOR DETECTADA + indicador de ampolla -->
+          <div class="flor-badge">
+            <div id="flor-detectada"></div>
+            <div id="luz-indicador" title="Estado de la ampolla"></div>
+          </div>
+        </div>
+
+        <!-- COLUMNA DERECHA: barras -->
+        <div id="graph-wrapper"></div>
       </div>
-      <div id="graph-wrapper"></div>
     </section>
 
+    <!-- FOOTER con logo eadlab -->
+    <footer>
+      <img src="./img/eadlab-uvm-logos-2X.png" alt="eadlab UVM" />
+    </footer>
+
+    <!-- SCRIPT DE INICIO -->
     <script type="module">
       import { setupModel } from "./js/model-runner.js";
       import { setupBarGraph, updateBarGraph } from "./js/bar-graph.js";
 
-      //let URL = 'https://teachablemachine.withgoogle.com/models/NE3Fl49O/';
       let URL = "https://teachablemachine.withgoogle.com/models/j6GXh9YjU/";
 
-      // setupBarGraph is defined in the js/bar-graph.js file
       setupBarGraph(URL);
-      // setupModel is defined in the js/model-runner.js file
-      // we pass in another function: updateBarGraph (defined in the js/bar-graph.js file)
-      // setupModel will store the updateBarGraph function,
-      // and call it every time it has new prediction data from the model
       setupModel(URL, (data) => {
         updateBarGraph(data);
       });

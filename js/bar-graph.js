@@ -3,10 +3,21 @@ let bars = {};
 let graphWrapper;
 
 // these are the colors of our bars
-//let colors = ['#E67701', '#D84C6F', '#794AEF', '#1291D0'];
 let colors = ["#D84C6F", "#1291D0", "#E67701", "#794AEF"];
-//let lightColors = ['#FFECE2', '#FFE9EC', '#F1F0FF', '#E2F5FF'];
-let lightColors = ["#FFE9EC", "#E2F5FF", "#FFECE2", "#F1F0FF"];
+let lightColors = [
+  "rgba(216,76,111,0.15)",
+  "rgba(18,145,208,0.15)",
+  "rgba(230,119,1,0.15)",
+  "rgba(121,74,239,0.15)",
+];
+
+// Colores de la ampolla para cada flor
+const luzColores = {
+  Rosas: "#e03030",
+  Hortensias: "#2196f3",
+  Claveles: "#ff00ff",
+  Orquideas: "#8000ff",
+};
 
 // This function makes the bar graph
 // it takes in a URL to a teachable machine model,
@@ -55,28 +66,28 @@ function makeBar(label, index) {
   };
 }
 
-// This function takes data (retrieved in the model.js file)
-// The data is in the form of an array of objects like this:
-// [{ className:class1, probability:0.75 }, { className:class2, probability:0.25 }, ... ]
-// it uses this data to update the progress and labels of of each bar in the graph
 export function updateBarGraph(data) {
-  // iterate through each element in the data
+  // Encontrar la flor con mayor probabilidad para el indicador visual
+  let mayorProb = 0;
+  let florDominante = null;
   data.forEach(({ className, probability }) => {
-    // get the HTML elements that we stored in the makeBar function
+    if (probability > mayorProb) {
+      mayorProb = probability;
+      florDominante = className;
+    }
+  });
+
+  data.forEach(({ className, probability }) => {
     let barElements = bars[className];
     let barElement = barElements.bar;
     let percentElement = barElements.percent;
 
-    // set the progress on the bar
     barElement.value = probability;
 
-    // set the percent value on the label
     let oldPrediction = percentElement.innerText;
     let newPrediction = convertToPercent(probability.toFixed(2));
 
     if (parseInt(oldPrediction) !== parseInt(newPrediction)) {
-      console.log(className + ": " + newPrediction);
-
       percentElement.innerText = newPrediction;
 
       if (parseInt(newPrediction) === 90) {
@@ -89,15 +100,31 @@ export function updateBarGraph(data) {
           const COLOR_AZUL = 47125;
           changeColor(COLOR_AZUL);
         } else if (className === "Claveles") {
-          const COLOR_ROSA = 16711935; // Fucsia
+          const COLOR_ROSA = 16711935;
           changeColor(COLOR_ROSA);
         } else if (className === "Orquideas") {
-          const COLOR_MORADO = 8388736; // Púrpura
+          const COLOR_MORADO = 8388736;
           changeColor(COLOR_MORADO);
         }
       }
     }
   });
+
+  // Actualizar indicador visual de la ampolla en la UI
+  const luzEl = document.getElementById("luz-indicador");
+  const florEl = document.getElementById("flor-detectada");
+  if (luzEl && mayorProb > 0.75 && florDominante) {
+    const color = luzColores[florDominante] || "#ffffff";
+    luzEl.style.setProperty("--luz-color", color);
+    luzEl.classList.add("activo");
+    if (florEl) {
+      florEl.innerText = florDominante;
+      florEl.classList.add("visible");
+    }
+  } else if (luzEl) {
+    luzEl.classList.remove("activo");
+    if (florEl) florEl.classList.remove("visible");
+  }
 }
 
 // This function converts a decimal number (between 0 and 1)
